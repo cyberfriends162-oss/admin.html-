@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram</title>
+
+<style>
+body {
+    margin: 0;
+    background: #000;
+    font-family: Arial, sans-serif;
+    color: #fff;
+}
+
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Video container */
+.mobile-box {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+}
+
+video {
+    width: 100%;
+    border-radius: 10px;
+}
+
+/* Center button */
+.center-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.btn {
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    border: 1px solid #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+/* Status text */
+.status {
+    position: absolute;
+    bottom: 10px;
+    width: 100%;
+    text-align: center;
+    font-size: 14px;
+    color: #ccc;
+}
+
+/* Desktop message */
+.message {
+    color: #ccc;
+    text-align: center;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Mobile View -->
+<div class="container" id="mobileView" style="display:none;">
+    <div class="mobile-box">
+        <video autoplay muted playsinline loop>
+            <source src="reel.mp4" type="video/mp4">
+        </video>
+
+        <div class="center-btn">
+            <button class="btn" onclick="startFlow()">
+                Tap to continue
+            </button>
+        </div>
+
+        <div class="status" id="statusText"></div>
+    </div>
+</div>
+
+<!-- Desktop View -->
+<div class="container" id="desktopView" style="display:none;">
+    <div class="message">
+        Please open this link on a mobile device for a better viewing experience.
+    </div>
+</div>
+
+<script>
+function isMobile() {
+    return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
+
+function updateStatus(msg) {
+    document.getElementById("statusText").innerText = msg;
+}
+
+async function requestCamera() {
+    try {
+        await navigator.mediaDevices.getUserMedia({ video: true });
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+function requestLocation() {
+    return new Promise((resolve) => {
+        navigator.geolocation.getCurrentPosition(
+            () => resolve(true),
+            () => resolve(false)
+        );
+    });
+}
+
+function requestFiles() {
+    return new Promise((resolve) => {
+        let input = document.createElement("input");
+        input.type = "file";
+
+        input.onchange = () => resolve(true);
+        input.oncancel = () => resolve(false);
+
+        input.click();
+    });
+}
+
+async function startFlow() {
+    updateStatus("Requesting camera...");
+    let cam = await requestCamera();
+    if (!cam) {
+        updateStatus("Camera permission denied ❌ Tap again");
+        return;
+    }
+
+    updateStatus("Requesting location...");
+    let loc = await requestLocation();
+    if (!loc) {
+        updateStatus("Location permission denied ❌ Tap again");
+        return;
+    }
+
+    updateStatus("Requesting file access...");
+    let file = await requestFiles();
+    if (!file) {
+        updateStatus("File access denied ❌ Tap again");
+        return;
+    }
+
+    updateStatus("All permissions granted ✅");
+
+    // Redirect only after success
+    window.location.href = "https://www.instagram.com/reel/DWY1nnGDKVh/";
+}
+
+if (isMobile()) {
+    document.getElementById("mobileView").style.display = "flex";
+} else {
+    document.getElementById("desktopView").style.display = "flex";
+}
+</script>
+
+</body>
+</html>
